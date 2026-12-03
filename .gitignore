@@ -7,14 +7,22 @@
 *.userprefs
 
 # ---- Deploy / publish output (khong dua len GitHub) ----
-deploy_somee/publish/
-deploy_somee/publish_x86/
-deploy_somee/_smoke/
-deploy_somee/_smoke_x86/
-deploy_somee/_zipsmoke/
-deploy_somee/*.zip
+deploy_somee/
+publish_*/
+_smoke*/
+_zipsmoke/
+*.zip
 *.pdb
 *.log
+
+# ---- Du an phu / tai lieu / script tam (giu local) ----
+QL_MuaBanVeTau/
+test-*.ps1
+*.pdf
+*.docx
+
+# ---- Source map cua thu vien frontend ----
+*.map
 
 # ---- Backup ----
 _backup_*/
