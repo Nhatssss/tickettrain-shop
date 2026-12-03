@@ -1,22 +1,45 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @model TrainTicketWeb.ViewModels.SearchViewModel
 @{
     ViewData["Title"] = "Trang chủ";
 
     // Dùng Url.Content để chạy đúng cả khi site nằm trong thư mục con của host.
-    var stationPhotos = new Dictionary<string, string>
+    // Nhận CẢ HAI bộ mã ga: bản LocalDB (HAN/DAD/NTR/SGN) và bản Somee (HN/DN/NT/SG).
+    var stationPhotos = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         { "HAN", Url.Content("~/images/station-hanoi.jpg") },
+        { "HN",  Url.Content("~/images/station-hanoi.jpg") },
         { "VIN", Url.Content("~/images/station-vinh-tall.jpg") },
         { "HUE", Url.Content("~/images/station-hue.jpg") },
         { "DAD", Url.Content("~/images/station-danang.jpg") },
+        { "DN",  Url.Content("~/images/station-danang.jpg") },
         { "NTR", Url.Content("~/images/station-nhatrang.jpg") },
-        { "SGN", Url.Content("~/images/station-saigon.jpg") }
+        { "NT",  Url.Content("~/images/station-nhatrang.jpg") },
+        { "SGN", Url.Content("~/images/station-saigon.jpg") },
+        { "SG",  Url.Content("~/images/station-saigon.jpg") }
     };
-    var photoFallback = new[] {
-        Url.Content("~/images/bg-trainstation.jpg"),
-        Url.Content("~/images/bg-vietnamtrain.jpg"),
-        Url.Content("~/images/bg-railphoto.jpg"),
-        Url.Content("~/images/bg-railway2.jpg")
+
+    // Ảnh dự phòng phải cùng chủ đề (tàu hỏa Việt Nam), không dùng ảnh phong cảnh lạc đề.
+    var photoFallback = Url.Content("~/images/banner-vietnam-rail.jpg");
+
+    Func<string, string, string> photoFor = (code, name) =>
+    {
+        var c = (code ?? "").Trim();
+        if (stationPhotos.TryGetValue(c, out var p)) return p;
+
+        // Dự phòng theo tên ga (bỏ tiền tố "Ga "), tránh phụ thuộc mã.
+        var n = (name ?? "").Trim();
+        if (n.StartsWith("Ga ", StringComparison.OrdinalIgnoreCase)) n = n.Substring(3).Trim();
+        switch (n.ToLowerInvariant())
+        {
+            case "hà nội": return stationPhotos["HAN"];
+            case "vinh": return stationPhotos["VIN"];
+            case "huế": return stationPhotos["HUE"];
+            case "đà nẵng": return stationPhotos["DAD"];
+            case "nha trang": return stationPhotos["NTR"];
+            case "sài gòn": return stationPhotos["SGN"];
+        }
+        return photoFallback;
     };
 }
 
@@ -191,15 +214,9 @@
     <h2>Các ga trên tuyến</h2>
     <p class="text-muted" style="margin-top:-6px;">Tuyến Bắc — Nam đi qua 6 ga chính. Chọn ga trong ô tìm kiếm phía trên.</p>
     <div class="station-strip">
-        @{ var idx = 0; }
         @foreach (var s in Model.Stations)
         {
-            string src;
-            if (!stationPhotos.TryGetValue(s.StationCode ?? "", out src) || !System.IO.File.Exists(System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "wwwroot" + src.Replace("/", "\\"))))
-            {
-                src = photoFallback[idx % photoFallback.Length];
-            }
-            idx++;
+            var src = photoFor(s.StationCode, s.StationName);
             <div class="station-card">
                 <img src="@src" alt="@s.StationName" loading="lazy" />
                 <div class="sveil"></div>
