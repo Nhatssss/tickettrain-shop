@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = "Thanh toán";
     var subtotal = Model.Subtotal;
+    var originalSubtotal = Model.OriginalSubtotal;
+    var passengerDiscount = Model.PassengerDiscount;
 }
 
 <div class="card">
@@ -48,9 +50,14 @@
     </div>
 
     <div class="mt-2">
+        <div style="display:flex;justify-content:space-between;"><span>Giá gốc</span><span>@originalSubtotal.ToString("N0") ₫</span></div>
+        @if (passengerDiscount > 0)
+        {
+            <div style="display:flex;justify-content:space-between;color:#2E7D32;"><span>Giảm giá đối tượng</span><span>−@passengerDiscount.ToString("N0") ₫</span></div>
+        }
         <div style="display:flex;justify-content:space-between;"><span>Tạm tính</span><span id="sumSubtotal">@subtotal.ToString("N0") ₫</span></div>
         <div style="display:flex;justify-content:space-between;color:#2E7D32;">
-            <span>Giảm giá <span id="sumCode"></span></span>
+            <span>Giảm giá mã <span id="sumCode"></span></span>
             <span id="sumDiscount">−0 ₫</span>
         </div>
     </div>

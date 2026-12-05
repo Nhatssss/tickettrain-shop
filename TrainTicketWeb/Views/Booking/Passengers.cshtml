@@ -1,4 +1,4 @@
-﻿@model TrainTicketWeb.ViewModels.PassengersViewModel
+@model TrainTicketWeb.ViewModels.PassengersViewModel
 @{
     ViewData["Title"] = "Thông tin hành khách";
 }
@@ -13,15 +13,15 @@
         @Html.AntiForgeryToken()
         <input type="hidden" name="bookingId" value="@Model.BookingId" />
 
-        <table class="table">
+        <table class="table" id="passengerTable">
             <thead>
-                <tr><th>Chuyến / Chỗ</th><th>Họ tên</th><th>Đối tượng</th><th>Giấy tờ</th><th>Giá gốc</th></tr>
+                <tr><th>Chuyến / Chỗ</th><th>Họ tên</th><th>Đối tượng</th><th>Giấy tờ</th><th>Giá gốc</th><th>Giảm giá</th><th>Thành tiền</th></tr>
             </thead>
             <tbody>
             @for (int i = 0; i < Model.Passengers.Count; i++)
             {
                 var p = Model.Passengers[i];
-                <tr>
+                <tr data-original="@p.OriginalPrice">
                     <td>
                         <input type="hidden" name="ticketIds[@i]" value="@p.TicketId" />
                         <strong>@p.TripLabel</strong><br />
@@ -29,21 +29,31 @@
                     </td>
                     <td><input type="text" name="names[@i]" class="form-control" value="@p.PassengerName" required /></td>
                     <td>
-                        <select name="passengerTypeIds[@i]" class="form-control">
+                        <select name="passengerTypeIds[@i]" class="form-control passenger-type">
                             @foreach (var pt in Model.PassengerTypes)
                             {
-                                <option value="@pt.PassengerTypeId" selected="@(pt.PassengerTypeId == p.PassengerTypeId)">
-                                    @pt.TypeName@(pt.DiscountPercent > 0 ? $" (-{pt.DiscountPercent}%)" : "")
+                                <option value="@pt.PassengerTypeId" data-discount="@pt.DiscountPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" selected="@(pt.PassengerTypeId == p.PassengerTypeId)">
+                                    @pt.TypeName@(pt.DiscountPercent > 0 ? $" (-{pt.DiscountPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%)" : "")
                                 </option>
                             }
                         </select>
                     </td>
                     <td><input type="text" name="idNumbers[@i]" class="form-control" value="@p.IdNumber" placeholder="CCCD/Mã SV (nếu có)" /></td>
-                    <td class="price">@p.OriginalPrice.ToString("N0") ₫</td>
+                    <td class="price original">@p.OriginalPrice.ToString("N0") ₫</td>
+                    <td class="price discount">−0 ₫</td>
+                    <td class="price final">@p.OriginalPrice.ToString("N0") ₫</td>
                 </tr>
             }
             </tbody>
         </table>
+
+        <div class="mt-2" style="display:flex;justify-content:flex-end;gap:10px;font-weight:600;">
+            <span>Tổng tạm tính:</span>
+            <span id="passengerTotal" class="price">0 ₫</span>
+        </div>
+        <div class="mt-1" style="color:#2E7D32;font-size:0.92rem;">
+            Giá vé tự động giảm theo đối tượng hành khách — không cần nhập mã giảm giá.
+        </div>
 
         <div class="mt-3">
             <button type="submit" class="btn btn-primary">Tiếp tục thanh toán</button>
@@ -51,3 +61,35 @@
         </div>
     </form>
 </div>
+
+<script>
+(function () {
+    function money(v) { return Math.round(v).toLocaleString('vi-VN') + ' ₫'; }
+    var rows = document.querySelectorAll('#passengerTable tbody tr');
+
+    function recalc() {
+        var total = 0;
+        rows.forEach(function (row) {
+            var original = parseFloat(row.getAttribute('data-original')) || 0;
+            var sel = row.querySelector('.passenger-type');
+            var pct = 0;
+            if (sel) {
+                var opt = sel.options[sel.selectedIndex];
+                pct = opt ? (parseFloat(opt.getAttribute('data-discount')) || 0) : 0;
+            }
+            var disc = Math.round(original * pct / 100);
+            var final = original - disc;
+            row.querySelector('.discount').textContent = '−' + money(disc);
+            row.querySelector('.final').textContent = money(final);
+            total += final;
+        });
+        document.getElementById('passengerTotal').textContent = money(total);
+    }
+
+    rows.forEach(function (row) {
+        var sel = row.querySelector('.passenger-type');
+        if (sel) sel.addEventListener('change', recalc);
+    });
+    recalc();
+})();
+</script>

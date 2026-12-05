@@ -151,6 +151,12 @@ public class BookingDetailViewModel
 
     /// <summary>Tổng tiền vé trước giảm giá.</summary>
     public decimal Subtotal => Tickets.Sum(t => t.Ticket.FinalPrice) + DiscountAmount;
+
+    /// <summary>Tổng giá gốc của các vé (trước ưu đãi đối tượng).</summary>
+    public decimal OriginalSubtotal => Tickets.Sum(t => t.Ticket.OriginalPrice);
+
+    /// <summary>Tổng tiền giảm theo đối tượng hành khách.</summary>
+    public decimal PassengerDiscount => Tickets.Sum(t => t.Ticket.OriginalPrice - t.Ticket.FinalPrice);
 }
 
 // ===== Hoàn tiền =====
