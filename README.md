@@ -95,9 +95,17 @@ Script nâng cấp nằm trong `TrainTicketWeb/Data/`:
 
 ### Tạo CSDL
 
+Chạy lần lượt script gốc và các script nâng cấp (đều idempotent, chạy lại an toàn):
+
 ```powershell
 sqlcmd -S "(localdb)\MSSQLLocalDB" -i tao_csdl_ban_ve_tau.sql
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d TrainTicketDB -i TrainTicketWeb\Data\nang_cap_magiamgia_hoan_chuyen.sql
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d TrainTicketDB -i TrainTicketWeb\Data\nang_cap_thongbao.sql
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d TrainTicketDB -i TrainTicketWeb\Data\sinh_chuyen_tuong_lai.sql
 ```
+
+> Bỏ qua bước nâng cấp sẽ lỗi `Invalid column name 'delay_minutes'` ở trang tìm chuyến
+> (thiếu `trips.delay_minutes`) và thiếu bảng `notifications` ở trang thông báo.
 
 File SQL lưu bằng **UTF-8 kèm BOM** để `sqlcmd` đọc đúng tiếng Việt.
 
