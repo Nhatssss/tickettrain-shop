@@ -282,6 +282,7 @@ public IActionResult Cancel(int ticketId)
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Route("Booking/CancelConfirmed")]
     [Route("Booking/CancelConfirmed/{ticketId:int}")]
     public IActionResult CancelConfirmed(int ticketId)
     {

@@ -19,7 +19,7 @@
         Sau khi xác nhận, yêu cầu hủy sẽ được gửi đến quản trị viên để xử lý hoàn tiền.
     </div>
 
-    <form asp-action="CancelConfirmed" asp-controller="Booking" method="post">
+    <form asp-action="CancelConfirmed" asp-controller="Booking" asp-route-ticketId="@Model.Ticket.TicketId" method="post">
         @Html.AntiForgeryToken()
         <input type="hidden" name="ticketId" value="@Model.Ticket.TicketId" />
         <button type="submit" class="btn btn-accent">Xác nhận hủy vé</button>
